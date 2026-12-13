@@ -31,6 +31,8 @@ adb shell input keyevent 4; shot 11-after-back 1
 adb shell input keyevent 4; shot 12-after-back2 1
 tap "Settings"; shot 13-settings 1
 adb shell input keyevent 4; sleep 1
+adb shell input keyevent 4; sleep 1.5
+log "foreground after back on home: $(adb shell dumpsys activity activities | grep -m1 -o 'mResumedActivity.*' )"
 adb shell input keyevent 3; sleep 2; adb shell am start -n $PKG/.MainActivity >/dev/null; shot 14-resume 3
 PID=$(adb shell pidof $PKG)
 log "app running after resume: ${PID:-NO}"

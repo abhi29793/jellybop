@@ -900,8 +900,14 @@ document.addEventListener('keydown',e=>{
   if(e.key==='h')G.hintMe();
   if(e.key==='r')G.restart();
 });
-// Android back button inside the app wrapper
-try{const App=window.Capacitor?.Plugins?.App;App&&App.addListener('backButton',()=>{if($('#ov').classList.contains('on')&&!$('#game').classList.contains('on'))$('#ov').classList.remove('on');else if($('#ov').classList.contains('on')||$('#game').classList.contains('on'))$('#gBack').click();else if($('#levels').classList.contains('on'))$('#lvBack').click();else App.exitApp()})}catch(e){}
+// Android back button: called by the app wrapper; returns false on the home screen so Android can close the app
+window.__btBack=()=>{
+  const ov=$('#ov').classList.contains('on'),game=$('#game').classList.contains('on'),lv=$('#levels').classList.contains('on');
+  if(ov&&!game){$('#ov').classList.remove('on');renderHome();return true}
+  if(game){$('#gBack').click();return true}
+  if(lv){$('#lvBack').click();return true}
+  return false;
+};
 
 /* ---------- boot ---------- */
 function boot(data){if(data&&data.stars)save=Object.assign(save,data);else loadSave();sound=save.sound!==false;syncSnd();renderHome();requestAnimationFrame(frame)}
