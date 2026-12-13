@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#11151b">
 <title>Blocktide</title>
-<meta name="claude:search" content="Blocktide is a hyper-casual block puzzle game in five worlds. In Shadow Fill you drag cube pieces to fill a silhouette exactly; in Gravity Flip you drop cubes on a grid and flip the board so everything falls a new way, clearing rows and columns in chains. Glossy jewel-coloured cubes on a dark slate board, with stars, hints, undo and touch controls. Similar to tangram and falling block puzzles.">
+<meta name="claude:search" content="Blocktide is a hyper-casual block puzzle game in five worlds: fill a silhouette with pieces, stack a tower by tapping, slide rows to match three, merge touching colours until they melt, and flip the board so every cube falls a new way. Glossy jewel-coloured cubes on a dark slate board, with stars, hints, undo and touch controls. Similar to tangram and falling block puzzles.">
 <style>
 @font-face{font-family:Outfit;font-style:normal;font-weight:300 800;font-display:swap;src:url(fonts/outfit-latin.woff2) format('woff2')}
 :root{color-scheme:dark;--bg:#11151b;--panel:#1a2029;--panel2:#222a35;--line:#2c3542;--ink:#f2f4f7;--mute:#8e99a8;--acc:#ff6a3d}
@@ -125,6 +125,7 @@ h1,h2{margin:0;line-height:1.05;font-weight:700}
       <button class="big w" id="undoBtn" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg><span class="n" id="undoN"></span></button>
       <button class="big" id="flipL" aria-label="Flip board left"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Flip</button>
       <button class="big" id="flipR" aria-label="Flip board right">Flip<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button>
+      <button class="big" id="dropBtn" hidden>Drop</button>
       <button class="big w" id="hintBtn" aria-label="Hint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.7V16h8v-1.3A7 7 0 0012 2z"/></svg></button>
     </div>
   </section>
@@ -154,9 +155,9 @@ const STAR=on=>`<svg viewBox="0 0 24 24" class="${on?'on':''}"><path d="M12 2.5l
 const WORLDS=[
   {id:1,name:'Shadow Fill',game:'World 1',open:true,blurb:'Drag pieces to fill the shadow exactly.',art:['ss.ss','saabs','sabbs','.sbs.','..s..'],
    intro:'Each level shows a shadow. Drag the pieces in until it is filled exactly. Tap a waiting piece to turn it, and tap a placed piece to send it back.'},
-  {id:2,name:'Stack Tower',game:'World 2',blurb:'Tap to drop. Overhangs get sliced off.',art:['.aa..','..bb.','.cc..','..dd.','eeeee']},
-  {id:3,name:'Slide & Snap',game:'World 3',blurb:'Slide rows to line up three of a kind.',art:['abca','bcab','cabc','abca']},
-  {id:4,name:'Color Melt',game:'World 4',blurb:'Touching colours merge into one block.',art:['.dd..','ddddb','.dddb','..bbb']},
+  {id:2,name:'Stack Tower',game:'World 2',open:true,blurb:'Tap to drop. Overhangs get sliced off.',intro:'A row of cubes slides back and forth. Tap to drop it on the tower. Any part that hangs over the edge is sliced off, so your rows get narrower. Three perfect drops in a row make the next row wider.',art:['.aa..','..bb.','.cc..','..dd.','eeeee']},
+  {id:3,name:'Slide & Snap',game:'World 3',open:true,blurb:'Slide rows to line up three of a kind.',intro:'The board starts full. Drag any row sideways or any column up and down, and it wraps around the edge. Line up three or more of one colour to clear them. New cubes drop in from the top and can set off chains.',art:['abca','bcab','cabc','abca']},
+  {id:4,name:'Color Melt',game:'World 4',open:true,blurb:'Touching colours merge into one block.',intro:'Place pieces on the board. Cubes of the same colour that touch join into one block, and its size shows on it. When a block reaches the melt size, it melts away. Keep colours apart so they grow instead of getting boxed in.',art:['.dd..','ddddb','.dddb','..bbb']},
   {id:5,name:'Gravity Flip',game:'World 5',open:true,blurb:'Flip the board and everything falls.',art:['.....','a....','ab..c','abdcc','eabdc'],tilt:-12,
    intro:'Drop pieces onto the board and the cubes fall. Fill any row or column to clear it. Flip the board left or right and every cube falls toward the new bottom, which can set off chains.'},
   {id:6,name:'Daily Mix',game:'Bonus',blurb:'A fresh level each day with rules from every world.',art:['ab.c','aabc','dd.c','eeee']}
@@ -185,16 +186,42 @@ const W5=[
   {name:'Grand flip',n:8,goal:8,moves:20,fill:['........','........','........','a......e','ab....de','abc..cde','abcc.cde','abcd.bde'],hint:'The biggest board yet. Chains are your friend.'},
   {name:'Endless',n:7,goal:Infinity,moves:Infinity,fill:[],hint:'No move limit. Play ends when nothing fits, even after a flip.'}
 ];
+const W2=[
+  {name:'First stack',cols:7,w:3,goal:8,speed:300,hint:'Tap anywhere to drop the sliding row onto the tower.'},
+  {name:'Steady',cols:7,w:3,goal:10,speed:250,hint:'Only the part that lands on the tower stays.'},
+  {name:'Quickstep',cols:7,w:3,goal:12,speed:200,hint:'Three perfect drops in a row make the next row wider.'},
+  {name:'Narrow',cols:7,w:2,goal:12,speed:220,hint:'Start narrow. Every miss hurts.'},
+  {name:'Skyline',cols:9,w:4,goal:15,speed:170,hint:'A wider board, and a faster row.'},
+  {name:'Rush',cols:9,w:3,goal:16,speed:140,hint:'Watch the rhythm, not the row.'},
+  {name:'Needle',cols:7,w:2,goal:18,speed:150,hint:'Perfect drops are the only way up.'},
+  {name:'Endless',cols:7,w:3,goal:Infinity,speed:260,hint:'No goal line. The row speeds up as the tower grows.'}
+];
+const W3=[
+  {name:'First slide',n:5,colors:3,goal:20,moves:8,hint:'Drag a row sideways or a column up and down. Line up three of a colour to clear them.'},
+  {name:'Four colours',n:5,colors:4,goal:40,moves:10,hint:'Rows wrap around the edge, so a long slide can reach the other side.'},
+  {name:'Bigger board',n:6,colors:4,goal:60,moves:12,hint:'New cubes fall in from the top. Watch for chains.'},
+  {name:'Five colours',n:6,colors:5,goal:60,moves:12,hint:'More colours means fewer easy matches. Plan for the drop.'},
+  {name:'Cascade',n:6,colors:5,goal:90,moves:14,hint:'Clear low on the board so more cubes fall and chain.'},
+  {name:'Grand slide',n:7,colors:5,goal:120,moves:16,hint:'The biggest board. Long runs of four and five count extra.'}
+];
+const W4=[
+  {name:'First melt',n:6,colors:3,K:5,goal:3,moves:12,fill:[],hint:'Place pieces so cubes of one colour touch. A block of 5 melts away.'},
+  {name:'Sixes',n:6,colors:3,K:6,goal:4,moves:14,fill:[],hint:'Blocks now melt at 6. Give each colour its own corner.'},
+  {name:'Four colours',n:7,colors:4,K:6,goal:5,moves:18,fill:[],hint:'Four colours on a bigger board. Do not box a colour in.'},
+  {name:'Clutter',n:7,colors:4,K:6,goal:6,moves:20,fill:['.......','.a...b.','..c....','.......','b...a..','....c.d','d......'],hint:'Some cubes are already here. Build around them.'},
+  {name:'Big melts',n:7,colors:4,K:8,goal:5,moves:24,fill:[],hint:'Blocks melt at 8. Bigger blocks need more room.'},
+  {name:'Palette',n:8,colors:5,K:7,goal:7,moves:32,fill:[],hint:'Five colours on the biggest board.'}
+];
 const SH=[[[0,0]],[[0,0],[0,1]],[[0,0],[1,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[1,0]],[[0,0],[0,1],[1,1]],[[0,0],[1,0],[1,1]],[[0,1],[1,0],[1,1]],[[0,0],[0,1],[1,0],[1,1]]];
-const levelsOf=w=>w===1?W1:W5;
+const levelsOf=w=>({1:W1,2:W2,3:W3,4:W4,5:W5})[w];
 const starLevels=w=>levelsOf(w).filter(l=>l.goal!==Infinity);
 
 /* ---------- save ---------- */
-let save={stars:{},best:0,seen:{}};
+let save={stars:{},best:0,best2:0,seen:{}};
 function persist(){try{localStorage.setItem('blocktide-v2',JSON.stringify(save))}catch(e){}}
 function loadSave(){try{const s=JSON.parse(localStorage.getItem('blocktide-v2')||'null');if(s&&s.stars)save=Object.assign(save,s)}catch(e){}}
 const worldStars=w=>starLevels(w).reduce((s,_,i)=>s+(save.stars[`${w}-${i}`]||0),0);
-const totalStars=()=>worldStars(1)+worldStars(5);
+const totalStars=()=>[1,2,3,4,5].reduce((s,w)=>s+worldStars(w),0);
 
 /* ---------- sound and touch feedback ---------- */
 let ac=null,sound=true;
@@ -478,6 +505,239 @@ function flipGame(li){
   return g;
 }
 
+/* ---------- World 2: Stack Tower ---------- */
+function towerGame(li){
+  const L=W2[li],C=L.cols,endless=L.goal===Infinity,V=12;
+  const g={world:2,li,done:false,tower:[],mv:null,debris:[],perfect:0,streak:0,cam:0,lastStep:0,touched:false,hint:L.hint};
+  g.tower.push({l:Math.floor((C-L.w)/2),w:L.w,col:JC[0]});
+  let cell=30,bx=0,by=0,dir=1;
+  const spawn=()=>{const h=g.tower.length,w=g.tower[h-1].w;dir=h%2?1:-1;g.mv={l:dir>0?0:C-w,w,col:JC[h%5]};g.lastStep=now()};
+  spawn();
+  g.layout=()=>{cell=Math.min((CW-40)/C,(CH-24)/V,54);bx=(CW-C*cell)/2;by=Math.max(12,CH-12-V*cell)};
+  const rowY=i=>by+(V-1-(i-g.cam))*cell;
+  g.hud=()=>{const h=g.tower.length-1;$('#hud').innerHTML=endless
+    ?`<span class="pill"><em>Height</em>${h}</span><span class="pill"><em>Best</em>${Math.max(save.best2||0,h)}</span>`
+    :`<span class="pill"><em>Height</em>${Math.min(h,L.goal)} of ${L.goal}</span><span class="pill"><em>Width</em>${g.mv?g.mv.w:g.tower[g.tower.length-1].w}</span>`};
+  const interval=()=>{const h=g.tower.length;return L.speed*Math.max(endless?.35:.6,1-h*(endless?.022:.015))};
+  function over(){
+    if(endless){const h=g.tower.length-1,nb=h>(save.best2||0);if(nb){save.best2=h;persist()}lose(nb?'New best!':'Missed!',`Your tower reached ${h}.${nb?'':' Best '+save.best2+'.'}`)}
+    else lose('Missed!',`You reached ${g.tower.length-1} of ${L.goal}. Tap when the row lines up.`);
+  }
+  g.drop=()=>{
+    if(g.done||!g.mv)return;g.touched=true;
+    const m=g.mv,top=g.tower[g.tower.length-1],i=g.tower.length,t=now();
+    const ol=Math.max(m.l,top.l),or=Math.min(m.l+m.w,top.l+top.w),nw=or-ol;
+    for(let c=m.l;c<m.l+m.w;c++)if(c<ol||c>=or)g.debris.push({x:bx+c*cell,y:rowY(i),vy:-2,vx:(c<ol?-1:1)*(1.5+Math.random()),col:m.col,rot:0});
+    if(nw<=0){g.mv=null;g.done=true;nope();buzz(40);setTimeout(over,900);return}
+    let w=nw,l=ol;
+    if(nw===m.w){g.streak++;g.perfect++;bop(Math.min(g.streak+2,9));buzz(15);pop(g.streak>1?`Perfect ×${g.streak}`:'Perfect!',CW/2,rowY(i)-cell*.4,'#ffb000');
+      if(g.streak%3===0&&w<C){w++;if(l+w>C)l--;setTimeout(()=>pop('Wider!',CW/2,rowY(i)-cell*1.6,'#2ec4a6'),250)}}
+    else{g.streak=0;squish();buzz(10)}
+    g.tower.push({l,w,col:m.col,land:t});
+    for(let c=l;c<l+w;c++)splash(bx+(c+.5)*cell,rowY(i)+cell,m.col,1);
+    const h=g.tower.length-1;
+    if(!endless&&h>=L.goal){g.mv=null;g.done=true;fanfare();const lost=L.w-w,st=lost<=0?3:lost===1?2:1;g.hud();setTimeout(()=>win(2,li,st,`Tower of ${L.goal} built with ${g.perfect} perfect ${g.perfect===1?'drop':'drops'}.`),800);return}
+    spawn();g.hud();
+  };
+  g.down=()=>g.drop();g.move=()=>{};g.up=()=>{};g.undo=()=>{};g.hintMe=()=>{};
+  g.draw=t=>{
+    const m=g.mv;
+    if(m){const iv=interval();if(t-g.lastStep>iv*4)g.lastStep=t-iv;while(t-g.lastStep>=iv){g.lastStep+=iv;let nl=m.l+dir;if(nl<0||nl+m.w>C){dir=-dir;nl=m.l+dir}m.l=nl;}}
+    const target=Math.max(0,g.tower.length-(V-4));g.cam+=(target-g.cam)*.12;
+    ctx.fillStyle='#1a2029';rr(bx-10,by-10,C*cell+20,V*cell+20,18);ctx.fill();
+    ctx.strokeStyle='#2c3542';ctx.lineWidth=1;rr(bx-9.5,by-9.5,C*cell+19,V*cell+19,18);ctx.stroke();
+    ctx.save();ctx.beginPath();ctx.rect(bx-10,by-10,C*cell+20,V*cell+20);ctx.clip();
+    ctx.fillStyle='#1e252f';for(let c=0;c<C;c+=2)ctx.fillRect(bx+c*cell,by-10,cell,V*cell+20);
+    if(m){const y=rowY(g.tower.length);ctx.fillStyle='rgba(255,255,255,.05)';ctx.fillRect(bx+m.l*cell,y+cell,m.w*cell,V*cell)}
+    if(!endless){const y=rowY(L.goal);ctx.strokeStyle='rgba(255,176,0,.7)';ctx.setLineDash([6,6]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(bx,y);ctx.lineTo(bx+C*cell,y);ctx.stroke();ctx.setLineDash([]);
+      ctx.fillStyle='rgba(255,176,0,.9)';ctx.font=`600 13px Outfit,sans-serif`;ctx.fillText('Goal',bx+4,y-5)}
+    g.tower.forEach((row,i)=>{const y=rowY(i);if(y>by+V*cell+10||y<by-cell-10)return;const[sx,sy]=squash(row.land,t);for(let c=row.l;c<row.l+row.w;c++)critter([[0,0]],bx+c*cell,y,cell,row.col,{sx,sy})});
+    if(m){const y=rowY(g.tower.length);for(let c=m.l;c<m.l+m.w;c++)cube(bx+c*cell,y,cell,m.col)}
+    ctx.restore();
+    g.debris=g.debris.filter(d=>d.y<CH+cell*2);
+    for(const d of g.debris){d.vy+=.55;d.y+=d.vy;d.x+=d.vx;d.rot+=d.vx*.025;ctx.save();ctx.translate(d.x+cell/2,d.y+cell/2);ctx.rotate(d.rot);ctx.globalAlpha=.85;cube(-cell/2,-cell/2,cell,d.col);ctx.restore()}
+    if(li===0&&!g.touched){const x=bx+C*cell/2,y=by+V*cell*.45;hand(t%2200<1100?t:t,x,y,x,y);ctx.fillStyle='#f2f4f7';ctx.font='600 18px Outfit,sans-serif';ctx.textAlign='center';ctx.fillText('Tap to drop',x,y+48);ctx.textAlign='start'}
+  };
+  return g;
+}
+
+/* ---------- World 3: Slide & Snap ---------- */
+function slideGame(li){
+  const L=W3[li],n=L.n,rnd=mulberry(li*71+11);let uid=1;
+  const rc=()=>JC[Math.floor(rnd()*L.colors)];
+  const grid=Array.from({length:n},()=>Array(n).fill(null));
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++){let col;do{col=rc()}while((c>=2&&grid[r][c-1].col===col&&grid[r][c-2].col===col)||(r>=2&&grid[r-1][c].col===col&&grid[r-2][c].col===col));grid[r][c]={col,seed:uid++}}
+  const g={world:3,li,done:false,busy:false,drag:null,moves:L.moves,cleared:0,undos:3,hist:[],hint:L.hint,hintMove:null,hintAt:0,touched:false};
+  let cell=40,bx=0,by=0;
+  g.layout=()=>{cell=Math.min((CW-40)/n,(CH-40)/n,66);bx=(CW-n*cell)/2;by=Math.max(14,(CH-n*cell)/2)};
+  const matches=gr=>{const s=new Set();
+    for(let r=0;r<n;r++){let k=0;for(let c=1;c<=n;c++){if(c<n&&gr[r][c].col===gr[r][k].col)continue;if(c-k>=3)for(let j=k;j<c;j++)s.add(r*n+j);k=c}}
+    for(let c=0;c<n;c++){let k=0;for(let r=1;r<=n;r++){if(r<n&&gr[r][c].col===gr[k][c].col)continue;if(r-k>=3)for(let j=k;j<r;j++)s.add(j*n+c);k=r}}
+    return s};
+  const shifted=(gr,axis,idx,k)=>{const o=gr.map(r=>r.slice());for(let i=0;i<n;i++){if(axis==='row')o[idx][(i+k)%n]=gr[idx][i];else o[(i+k)%n][idx]=gr[i][idx]}return o};
+  g.hud=()=>{$('#hud').innerHTML=`<span class="pill"><em>Cleared</em>${Math.min(g.cleared,L.goal)} of ${L.goal}</span><span class="pill"><em>Moves left</em>${g.moves}</span>`;$('#undoN').textContent=g.undos;$('#undoBtn').disabled=!g.hist.length||!g.undos||g.busy};
+  async function resolve(){
+    g.busy=true;g.hud();let chain=0;
+    for(;;){
+      const m=matches(grid);if(!m.size)break;
+      chain++;const t=now();m.forEach(k=>{grid[Math.floor(k/n)][k%n].clr=t});
+      bop(chain*2+1);buzz(chain>1?[15,30,25]:15);
+      pop(chain>1?`Chain ×${chain}!`:m.size>3?`+${m.size}`:'Snap!',CW/2,by+n*cell*.45,chain>1?'#ffb000':'#fff');
+      await wait(CLR);
+      m.forEach(k=>{const r=Math.floor(k/n),c=k%n;splash(bx+(c+.5)*cell,by+(r+.5)*cell,grid[r][c].col,3);grid[r][c]=null});
+      g.cleared+=m.size;g.hud();
+      const t2=now();
+      for(let c=0;c<n;c++){let w=n-1;for(let r=n-1;r>=0;r--){const b=grid[r][c];if(!b)continue;if(w!==r){grid[w][c]=b;grid[r][c]=null;b.off=r-w;b.f0=t2}w--}
+        for(let r=w;r>=0;r--)grid[r][c]={col:rc(),seed:uid++,off:-(w+1),f0:t2}}
+      await wait(FALL+40);
+    }
+    g.busy=false;g.hud();endCheck();
+  }
+  function endCheck(){
+    if(g.done)return;
+    if(g.cleared>=L.goal){g.done=true;fanfare();const fr=g.moves/L.moves,st=fr>=.35?3:fr>=.12?2:1;setTimeout(()=>win(3,li,st,`${g.cleared} cubes cleared with ${g.moves} ${g.moves===1?'move':'moves'} to spare.`),800);return}
+    if(g.moves<=0){g.done=true;setTimeout(()=>lose('Out of moves',`You cleared ${g.cleared} of ${L.goal}. Look for slides that set up a second match.`),600)}
+  }
+  const snap=()=>({grid:grid.map(r=>r.map(b=>({col:b.col,seed:b.seed}))),moves:g.moves,cleared:g.cleared});
+  g.down=(x,y)=>{if(g.done||g.busy)return;const c=Math.floor((x-bx)/cell),r=Math.floor((y-by)/cell);if(r<0||c<0||r>=n||c>=n)return;g.touched=true;g.drag={sx:x,sy:y,r,c,axis:null,delta:0}};
+  g.move=(x,y)=>{const d=g.drag;if(!d)return;const dx=x-d.sx,dy=y-d.sy;if(!d.axis&&Math.hypot(dx,dy)>8)d.axis=Math.abs(dx)>Math.abs(dy)?'row':'col';if(d.axis)d.delta=d.axis==='row'?dx:dy};
+  g.up=()=>{
+    const d=g.drag;if(!d)return;g.drag=null;if(!d.axis)return;
+    const k=((Math.round(d.delta/cell))%n+n)%n;if(!k){tone(300,.05);return}
+    g.hist.push(snap());g.hintMove=null;
+    const o=shifted(grid,d.axis,d.axis==='row'?d.r:d.c,k);for(let i=0;i<n;i++)grid[i]=o[i];
+    g.moves--;tone(420,.09,'sine',.06,1.3);buzz(8);g.hud();resolve();
+  };
+  g.undo=()=>{if(g.busy||g.done||!g.hist.length||!g.undos)return;const s=g.hist.pop();g.undos--;s.grid.forEach((row,r)=>grid[r]=row);g.moves=s.moves;g.cleared=s.cleared;tone(420,.08,'sine',.05,.8);g.hud()};
+  g.hintMe=()=>{
+    if(g.busy||g.done)return;let best=null;
+    for(const axis of['row','col'])for(let i=0;i<n;i++)for(let k=1;k<n;k++){const v=matches(shifted(grid,axis,i,k)).size;if(v&&(!best||v>best.v))best={v,axis,i,k}}
+    if(!best){pop('Any slide reshuffles',CW/2,by+n*cell/2);return}
+    g.hintMove=best;g.hintAt=now();tone(880,.1,'sine',.05);
+  };
+  g.draw=t=>{
+    ctx.fillStyle='#1a2029';rr(bx-10,by-10,n*cell+20,n*cell+20,18);ctx.fill();
+    ctx.strokeStyle='#2c3542';ctx.lineWidth=1;rr(bx-9.5,by-9.5,n*cell+19,n*cell+19,18);ctx.stroke();
+    const d=g.drag,hm=g.hintMove,W=n*cell;
+    ctx.save();ctx.beginPath();ctx.rect(bx,by,W,W);ctx.clip();
+    if(hm&&t-g.hintAt<2600){const a=.12+.08*Math.sin((t-g.hintAt)/150);ctx.fillStyle=`rgba(255,255,255,${a})`;if(hm.axis==='row')ctx.fillRect(bx,by+hm.i*cell,W,cell);else ctx.fillRect(bx+hm.i*cell,by,cell,W)}
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++){
+      const b=grid[r][c];if(!b)continue;
+      let x=bx+c*cell,yy=r,sx=1,sy=1,a=1;
+      if(b.off){const q=clamp((t-b.f0)/FALL,0,1);yy=r+b.off*(1-q*q);if(q>=1){b.off=0;b.land=b.f0+FALL}}
+      if(b.land&&!b.off)[sx,sy]=squash(b.land,t,.1,260);
+      if(b.clr){const q=clamp((t-b.clr)/CLR,0,1);const k=q<.4?1+q*.4:1.16*(1-(q-.4)/.6);sx=k;sy=k;a=q<.8?1:1-(q-.8)/.2}
+      let y=by+yy*cell;
+      if(d&&d.axis==='row'&&d.r===r){const off=((c*cell+d.delta)%W+W)%W;x=bx+off;critter([[0,0]],x-W,y,cell,b.col,{a,sx,sy})}
+      if(d&&d.axis==='col'&&d.c===c){const off=((r*cell+d.delta)%W+W)%W;y=by+off;critter([[0,0]],x,y-W,cell,b.col,{a,sx,sy})}
+      critter([[0,0]],x,y,cell,b.col,{a,sx,sy});
+    }
+    ctx.restore();
+    if(hm&&t-g.hintAt<2600){const fwd=hm.k<=n/2,steps=fwd?hm.k:n-hm.k,arrow=hm.axis==='row'?(fwd?'→':'←'):(fwd?'↓':'↑');
+      const x=hm.axis==='row'?bx+W+22:bx+(hm.i+.5)*cell,y=hm.axis==='row'?by+(hm.i+.5)*cell:by+W+26;
+      ctx.fillStyle='#ffb000';ctx.font='700 22px Outfit,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(`${arrow}${steps>1?steps:''}`,Math.min(x,CW-20),Math.min(y,CH-12));ctx.textAlign='start';ctx.textBaseline='alphabetic'}
+    if(li===0&&!g.touched){const y=by+cell*1.5;hand(t,bx+cell*.5,y,bx+cell*2.5,y)}
+  };
+  return g;
+}
+
+/* ---------- World 4: Color Melt ---------- */
+function meltGame(li){
+  const L=W4[li],n=L.n,K=L.K,rnd=mulberry(li*53+5);let seedN=1;
+  const grid=Array.from({length:n},()=>Array(n).fill(null));
+  (L.fill||[]).forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch!=='.')grid[r][c]={col:JC['abcde'.indexOf(ch)],seed:seedN++}}));
+  const g={world:4,li,drag:null,done:false,busy:false,moves:L.moves,melts:0,tray:[null,null,null],undos:3,hist:[],hintAt:0,hintMove:null,touched:false,hint:L.hint};
+  let cell=40,bx=0,by=0,slots=[],tc=20;
+  const newPiece=()=>({cells:SH[Math.floor(rnd()*SH.length)],col:JC[Math.floor(rnd()*L.colors)],seed:seedN++});
+  const refill=()=>{if(g.tray.every(x=>!x))g.tray=g.tray.map(newPiece)};refill();
+  const comp=(gr,r0,c0)=>{const col=gr[r0][c0].col,seen=new Set([r0*n+c0]),st=[[r0,c0]];while(st.length){const[r,c]=st.pop();for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const R=r+a,C=c+b;if(R>=0&&C>=0&&R<n&&C<n&&gr[R][C]&&gr[R][C].col===col&&!seen.has(R*n+C)){seen.add(R*n+C);st.push([R,C])}}}return seen};
+  const fitsAt=(gr,cells,r0,c0)=>cells.every(([r,c])=>{const a=r0+r,b=c0+c;return a>=0&&b>=0&&a<n&&b<n&&!gr[a][b]});
+  const anyFit=()=>g.tray.some(p=>{if(!p)return false;for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(fitsAt(grid,p.cells,r,c))return true;return false});
+  const groupAfter=(p,r0,c0)=>{const gr=grid.map(x=>x.slice());p.cells.forEach(([a,b])=>gr[r0+a][c0+b]={col:p.col});return comp(gr,r0+p.cells[0][0],c0+p.cells[0][1]).size};
+  const snapTo=d=>{const fr=(d.y+d.oy-by)/cell,fc=(d.x+d.ox-bx)/cell,r0=Math.round(fr),c0=Math.round(fc);let best=null,bd=9;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const r=r0+dr,c=c0+dc,dd=Math.hypot(r-fr,c-fc);if(dd<bd&&dd<1&&fitsAt(grid,d.p.cells,r,c)){bd=dd;best=[r,c]}}return best};
+  g.layout=()=>{
+    const trayH=Math.min(CH*.28,180);
+    cell=Math.min((CW-40)/n,(CH-trayH-24)/n,60);
+    bx=(CW-n*cell)/2;by=Math.max(14,(CH-trayH-n*cell)/2);
+    const tw=Math.min(CW-16,480),sw=tw/3;tc=Math.min(cell*.7,sw/3.4,trayH/3.4);
+    slots=[0,1,2].map(i=>({x:(CW-tw)/2+i*sw,y:CH-trayH,w:sw,h:trayH}));
+  };
+  g.hud=()=>{$('#hud').innerHTML=`<span class="pill"><em>Melted</em>${Math.min(g.melts,L.goal)} of ${L.goal}</span><span class="pill"><em>Pieces left</em>${g.moves}</span><span class="pill"><em>Melts at</em>${K}</span>`;$('#undoN').textContent=g.undos;$('#undoBtn').disabled=!g.hist.length||!g.undos||g.busy};
+  const snapshot=()=>({grid:grid.map(r=>r.map(b=>b&&{col:b.col,seed:b.seed})),tray:g.tray.slice(),moves:g.moves,melts:g.melts});
+  async function place(p,r0,c0){
+    g.busy=true;const t=now();
+    p.cells.forEach(([a,b])=>{grid[r0+a][c0+b]={col:p.col,seed:seedN++,land:t}});
+    const seen=new Set(),melt=[];
+    p.cells.forEach(([a,b])=>{const r=r0+a,c=c0+b;if(seen.has(r*n+c))return;const cs=comp(grid,r,c);cs.forEach(k=>seen.add(k));if(cs.size>=K)melt.push(cs)});
+    if(melt.length){
+      await wait(160);const t2=now();
+      melt.forEach(cs=>cs.forEach(k=>{grid[Math.floor(k/n)][k%n].clr=t2}));
+      bop(3+melt.length*2);buzz([15,30,20]);
+      pop(melt.length>1?`Double melt!`:'Melt!',CW/2,by+n*cell*.42,melt.length>1?'#ffb000':'#fff');
+      await wait(CLR);
+      melt.forEach(cs=>cs.forEach(k=>{const r=Math.floor(k/n),c=k%n;splash(bx+(c+.5)*cell,by+(r+.5)*cell,grid[r][c].col,2);grid[r][c]=null}));
+      g.melts+=melt.length;
+    }
+    g.busy=false;g.hud();endCheck();
+  }
+  function endCheck(){
+    if(g.done)return;
+    if(g.melts>=L.goal){g.done=true;fanfare();const fr=g.moves/L.moves,st=fr>=.3?3:fr>=.1?2:1;setTimeout(()=>win(4,li,st,`${L.goal} melts with ${g.moves} ${g.moves===1?'piece':'pieces'} to spare.`),700);return}
+    if(g.moves<=0){g.done=true;setTimeout(()=>lose('Out of pieces',`You melted ${g.melts} of ${L.goal}. Keep each colour in its own corner.`),600);return}
+    if(!anyFit()){g.done=true;setTimeout(()=>lose('No room left','Nothing fits on the board.'),600)}
+  }
+  g.undo=()=>{if(g.busy||g.done||!g.hist.length||!g.undos)return;const s=g.hist.pop();g.undos--;s.grid.forEach((row,r)=>grid[r]=row);g.tray=s.tray;g.moves=s.moves;g.melts=s.melts;tone(420,.08,'sine',.05,.8);g.hud()};
+  g.hintMe=()=>{
+    if(g.busy||g.done)return;let best=null;
+    g.tray.forEach((p,i)=>{if(!p)return;for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(fitsAt(grid,p.cells,r,c)){const s=groupAfter(p,r,c),v=(s>=K?1000:s*10)-(r+c)*.01;if(!best||v>best.v)best={v,i,r,c}}});
+    if(best){g.hintMove=best;g.hintAt=now();tone(880,.1,'sine',.05)}
+  };
+  g.down=(x,y,touch)=>{
+    if(g.done||g.busy)return;g.touched=true;
+    g.tray.forEach((p,i)=>{if(!p||g.drag)return;const s=slots[i];if(x>=s.x&&x<s.x+s.w&&y>=s.y-10&&y<s.y+s.h){const[h,w]=dims(p.cells);g.drag={p,i,sx:x,sy:y,x,y,ox:-w*cell/2,oy:touch?-h*cell-cell*.6:-h*cell/2,moved:false}}});
+  };
+  g.move=(x,y)=>{const d=g.drag;if(!d)return;d.x=x;d.y=y;if(Math.hypot(x-d.sx,y-d.sy)>7)d.moved=true};
+  g.up=()=>{
+    const d=g.drag;if(!d)return;g.drag=null;
+    if(!d.moved){d.p.wig=now();tone(500,.06);return}
+    const s=snapTo(d);
+    if(!g.busy&&s){g.hist.push(snapshot());g.hintMove=null;g.tray[d.i]=null;refill();g.moves--;squish();buzz(10);g.hud();place(d.p,s[0],s[1])}
+    else{nope();d.p.wig=now()}
+  };
+  g.draw=t=>{
+    ctx.fillStyle='#1a2029';rr(bx-10,by-10,n*cell+20,n*cell+20,18);ctx.fill();
+    ctx.strokeStyle='#2c3542';ctx.lineWidth=1;rr(bx-9.5,by-9.5,n*cell+19,n*cell+19,18);ctx.stroke();
+    ctx.fillStyle='#222a35';for(let r=0;r<n;r++)for(let c=0;c<n;c++){rr(bx+c*cell+cell*.06,by+r*cell+cell*.06,cell*.88,cell*.88,cell*.16);ctx.fill()}
+    const d=g.drag,hm=g.hintMove;
+    if(hm&&t-g.hintAt<2600&&g.tray[hm.i]){const p=g.tray[hm.i];critter(p.cells,bx+hm.c*cell,by+hm.r*cell,cell,p.col,{a:.25+.2*Math.sin((t-g.hintAt)/150)})}
+    let ghostMelt=false;
+    if(d&&d.moved){const s=snapTo(d);if(s){ghostMelt=groupAfter(d.p,s[0],s[1])>=K;critter(d.p.cells,bx+s[1]*cell,by+s[0]*cell,cell,d.p.col,{a:ghostMelt?.45+.2*Math.sin(t/90):.3})}}
+    const scale=[];
+    for(let r=0;r<n;r++){scale.push([]);for(let c=0;c<n;c++){const b=grid[r][c];let sx=1,sy=1,a=1;if(b){if(b.land)[sx,sy]=squash(b.land,t,.1,260);if(b.clr){const q=clamp((t-b.clr)/CLR,0,1);const k=q<.4?1+q*.3:1.12*(1-(q-.4)/.6);sx=k;sy=k;a=q<.8?1:1-(q-.8)/.2}}scale[r].push([sx,sy,a])}}
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++){const b=grid[r][c];if(!b)continue;const[sx,sy,a]=scale[r][c];critter([[0,0]],bx+c*cell,by+r*cell,cell,b.col,{a,sx,sy})}
+    // bridges show which cubes have melted together
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++){const b=grid[r][c];if(!b||b.clr)continue;
+      const R=c+1<n&&grid[r][c+1],D=r+1<n&&grid[r+1][c];
+      ctx.fillStyle=b.col;
+      if(R&&R.col===b.col&&!R.clr)ctx.fillRect(bx+(c+1)*cell-cell*.08,by+r*cell+cell*.14,cell*.16,cell*.62);
+      if(D&&D.col===b.col&&!D.clr)ctx.fillRect(bx+c*cell+cell*.12,by+(r+1)*cell-cell*.16,cell*.76,cell*.24);
+    }
+    // group sizes
+    const seen=new Set();ctx.font=`700 ${Math.round(cell*.3)}px Outfit,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++){const b=grid[r][c];if(!b||b.clr||seen.has(r*n+c))continue;const cs=comp(grid,r,c);cs.forEach(k=>seen.add(k));if(cs.size<2)continue;ctx.fillStyle='rgba(11,14,19,.55)';ctx.fillText(`${cs.size}/${K}`,bx+(c+.5)*cell,by+(r+.48)*cell)}
+    ctx.textAlign='start';ctx.textBaseline='alphabetic';
+    g.tray.forEach((p,i)=>{
+      if(!p||(d&&d.p===p&&d.moved))return;
+      const s=slots[i],[h,w]=dims(p.cells);let dx=0;
+      if(p.wig){const q=(t-p.wig)/320;if(q<1)dx=Math.sin(q*Math.PI*3)*5*(1-q)}
+      critter(p.cells,s.x+(s.w-w*tc)/2+dx,s.y+(s.h-h*tc)/2,tc,p.col,{a:g.busy?.6:1});
+    });
+    if(d&&d.moved)critter(d.p.cells,d.x+d.ox,d.y+d.oy,cell,d.p.col,{sx:1.04,sy:1.04});
+    if(li===0&&!g.touched&&g.tray[0]){const s=slots[0];hand(t,s.x+s.w/2,s.y+s.h/2,bx+cell*1.5,by+cell*1.5)}
+  };
+  return g;
+}
+
 /* ---------- world card art ---------- */
 function art(w){
   const rows=w.art,n=Math.max(rows.length,...rows.map(r=>r.length)),u=100/n;
@@ -511,7 +771,8 @@ function start(w,li){
   show('game');
   $('#gSub').textContent=`${WORLDS.find(x=>x.id===w).name} · Level ${li+1}`;$('#gTitle').textContent=lv.name;
   $('#flipL').hidden=$('#flipR').hidden=w!==5;
-  parts=[];pops=[];G=w===1?shadowGame(li):flipGame(li);
+  $('#dropBtn').hidden=w!==2;$('#undoBtn').hidden=$('#hintBtn').hidden=w===2;
+  parts=[];pops=[];G=({1:shadowGame,2:towerGame,3:slideGame,4:meltGame,5:flipGame})[w](li);
   $('#hint').textContent=G.hint;
   resize();G.hud();
 }
@@ -532,6 +793,7 @@ $('#gBack').onclick=()=>{G=null;openWorld(curW)};
 $('#gRestart').onclick=()=>{if(G)start(curW,G.li)};
 $('#undoBtn').onclick=()=>G&&G.undo();
 $('#hintBtn').onclick=()=>G&&G.hintMe();
+$('#dropBtn').onclick=()=>G&&G.drop&&G.drop();
 $('#flipL').onclick=()=>G&&G.flip&&G.flip(-1);
 $('#flipR').onclick=()=>{$('#flipR').classList.remove('nudge');G&&G.flip&&G.flip(1)};
 $('#gSnd').onclick=()=>{sound=!sound;$('#sndWave').style.opacity=sound?1:.15;$('#gSnd').setAttribute('aria-label',sound?'Sound on':'Sound off');if(sound)tone(600,.06)};
@@ -547,6 +809,7 @@ document.addEventListener('keydown',e=>{
   if(!$('#game').classList.contains('on')||$('#ov').classList.contains('on')||!G)return;
   if(G.flip&&(e.key==='ArrowLeft'||e.key==='q'))G.flip(-1);
   if(G.flip&&(e.key==='ArrowRight'||e.key==='e'))G.flip(1);
+  if(G.drop&&(e.key===' '||e.key==='Enter')){e.preventDefault();G.drop()}
   if(e.key==='z')G.undo();
   if(e.key==='h')G.hintMe();
   if(e.key==='r')start(curW,G.li);

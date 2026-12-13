@@ -5,9 +5,9 @@ A hyper-casual block puzzle game in five worlds. Every world uses the same cubes
 | World | Puzzle | Status |
 | --- | --- | --- |
 | 1. Shadow Fill | Drag pieces to fill a silhouette exactly | Playable, 12 levels |
-| 2. Stack Tower | Tap to drop, overhangs get sliced off | Planned |
-| 3. Slide & Snap | Slide rows to line up three of a kind | Planned |
-| 4. Color Melt | Touching colours merge into one block | Planned |
+| 2. Stack Tower | Tap to drop, overhangs get sliced off | Playable, 7 levels plus Endless |
+| 3. Slide & Snap | Slide rows to line up three of a kind | Playable, 6 levels |
+| 4. Color Melt | Touching colours merge until they melt | Playable, 6 levels |
 | 5. Gravity Flip | Flip the board and every cube falls the new way | Playable, 7 levels plus Endless |
 | Bonus. Daily Mix | A fresh level each day with rules from every world | Planned |
 
