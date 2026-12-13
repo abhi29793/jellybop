@@ -46,3 +46,8 @@ cd android && ./gradlew assembleDebug
 The CI build is a debug build. A store release needs a release keystore (kept out of git), signing set up in `android/app/build.gradle`, and an `.aab` from `./gradlew bundleRelease`.
 
 The Outfit font is under the SIL Open Font License.
+
+## QA
+
+- `tests/qa.js` plays every level through real mouse input in headless Chromium, and checks Daily Mix, undo, restart, settings, saved progress, five screen sizes and frame rate. Serve `www/` on port 8080, then run `node tests/qa.js` (needs `playwright-core` and a Chromium).
+- The `device-qc` job installs the APK on an Android emulator, walks through the screens, and pushes screenshots and logs to the `qc-device` branch.
