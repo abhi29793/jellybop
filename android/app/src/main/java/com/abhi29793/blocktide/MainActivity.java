@@ -1,4 +1,4 @@
-package com.abhi29793.jellybop;
+package com.abhi29793.blocktide;
 
 import com.getcapacitor.BridgeActivity;
 

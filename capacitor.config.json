@@ -1,7 +1,7 @@
 {
-  "appId": "com.abhi29793.jellybop",
-  "appName": "Jellybop",
+  "appId": "com.abhi29793.blocktide",
+  "appName": "Blocktide",
   "webDir": "www",
-  "backgroundColor": "#1fb3c8",
+  "backgroundColor": "#11151b",
   "android": { "allowMixedContent": false }
 }

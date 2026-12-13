@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Jellybop</string>
-    <string name="title_activity_main">Jellybop</string>
-    <string name="package_name">com.abhi29793.jellybop</string>
-    <string name="custom_url_scheme">com.abhi29793.jellybop</string>
+    <string name="app_name">Blocktide</string>
+    <string name="title_activity_main">Blocktide</string>
+    <string name="package_name">com.abhi29793.blocktide</string>
+    <string name="custom_url_scheme">com.abhi29793.blocktide</string>
 </resources>

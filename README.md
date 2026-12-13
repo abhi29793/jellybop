@@ -1,20 +1,20 @@
-# Jellybop
+# Blocktide
 
-A hyper-casual puzzle game where the blocks are squishy jelly critters. Players travel across a map of islands, and each island adds one new rule.
+A hyper-casual block puzzle game in five worlds. Every world uses the same cubes and board, and each one adds a single new rule.
 
-| Island | Puzzle | Status |
+| World | Puzzle | Status |
 | --- | --- | --- |
-| Burrow Isle | Shadow Fill: drag critters into the burrow until it is filled exactly | Playable, 12 levels |
-| Tower Isle | Stack Tower: tap to drop, overhangs get flicked off | Planned |
-| Slide Isle | Slide & Snap: slide rows to line up three of a kind | Planned |
-| Melt Isle | Color Melt: same-colour critters merge into one big critter | Planned |
-| Tumble Isle | Gravity Flip: flip the island and every critter tumbles | Playable, 7 levels plus Endless |
-| Daily Isle | Daily Mix: a fresh level each day with rules from every island | Planned |
+| 1. Shadow Fill | Drag pieces to fill a silhouette exactly | Playable, 12 levels |
+| 2. Stack Tower | Tap to drop, overhangs get sliced off | Planned |
+| 3. Slide & Snap | Slide rows to line up three of a kind | Planned |
+| 4. Color Melt | Touching colours merge into one block | Planned |
+| 5. Gravity Flip | Flip the board and every cube falls the new way | Playable, 7 levels plus Endless |
+| Bonus. Daily Mix | A fresh level each day with rules from every world | Planned |
 
 ## Layout
 
-- `www/` is the whole game: one `index.html` with no build step, plus the bundled Fredoka font.
-- `android/` is the Capacitor Android project that wraps `www/`.
+- `www/` is the whole game: one `index.html` with no build step, plus the bundled Outfit font.
+- `android/` is the Capacitor Android project that wraps `www/` (app id `com.abhi29793.blocktide`).
 - `.github/workflows/android.yml` builds a debug APK on every push to `main`.
 
 ## Play in a browser
@@ -26,10 +26,10 @@ npm run serve   # then open http://localhost:8080
 ## Get the APK
 
 1. Open the repo's **Actions** tab and pick the latest **Build Android APK** run.
-2. Download the `jellybop-apk-…` artifact and unzip it.
+2. Download the `blocktide-apk-…` artifact and unzip it.
 3. Copy the `.apk` to an Android phone and open it. You may need to allow installs from unknown sources.
 
-Pushing a tag such as `v0.2.0` also attaches the APK to a GitHub release.
+Pushing a tag such as `v0.3.0` also attaches the APK to a GitHub release.
 
 ## Build locally
 
@@ -45,4 +45,4 @@ cd android && ./gradlew assembleDebug
 
 The CI build is a debug build. A store release needs a release keystore (kept out of git), signing set up in `android/app/build.gradle`, and an `.aab` from `./gradlew bundleRelease`.
 
-The Fredoka font is under the SIL Open Font License.
+The Outfit font is under the SIL Open Font License.

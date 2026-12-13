@@ -1,8 +1,8 @@
 {
-  "name": "jellybop",
-  "version": "0.2.0",
+  "name": "blocktide",
+  "version": "0.3.0",
   "private": true,
-  "description": "Jellybop: a hyper-casual jelly critter puzzle game",
+  "description": "Blocktide: a hyper-casual block puzzle game",
   "scripts": {
     "sync": "cap sync android",
     "serve": "npx --yes http-server www -p 8080"
