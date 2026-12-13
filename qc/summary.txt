@@ -1,0 +1,36 @@
+install: Success
+Starting: Intent { cmp=com.abhi29793.blocktide/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.abhi29793.blocktide/.MainActivity
+TotalTime: 5004
+WaitTime: 5219
+Complete
+TAP MISSING: Shadow Fill
+TAP MISSING: First fit
+TAP MISSING: Hint
+TAP MISSING: Back to levels
+TAP MISSING: Back to worlds
+tap ok: Gravity Flip at 540 2200
+tap ok: First drops at 199 757
+tap ok: Flip board right at 714 2234
+tap ok: Back to levels at 90 211
+tap ok: Back to worlds at 90 211
+tap ok: Stack Tower at 540 1092
+tap ok: First stack at 199 757
+tap ok: Drop at 540 432
+tap ok: Drop at 540 432
+tap ok: Drop at 540 432
+tap ok: Back to levels at 90 211
+tap ok: Back to worlds at 90 211
+tap ok: Slide at 540 1470
+tap ok: First slide at 199 817
+tap ok: Back to levels at 90 211
+tap ok: Back to worlds at 90 211
+tap ok: Color Melt at 540 1851
+tap ok: First melt at 199 817
+tap ok: Settings at 980 257
+foreground after back on home: 
+app running after resume: 3354
+crashes: 0
+console errors: 0
