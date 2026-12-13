@@ -1,0 +1,7 @@
+{
+  "appId": "com.abhi29793.jellybop",
+  "appName": "Jellybop",
+  "webDir": "www",
+  "backgroundColor": "#1fb3c8",
+  "android": { "allowMixedContent": false }
+}
